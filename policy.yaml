@@ -1,13 +1,8 @@
 apiVersion: policy.open-cluster-management.io/v1
 kind: Policy
 metadata:
-  name: custom-namespace
-  namespace: custom-policy
-  annotations:
-    policy.open-cluster-management.io/standards:
-    policy.open-cluster-management.io/categories:
-    policy.open-cluster-management.io/controls:
-    policy.open-cluster-management.io/description:
+  name: newpolicy
+  namespace: test
 spec:
   remediationAction: enforce
   disabled: false
@@ -16,7 +11,7 @@ spec:
         apiVersion: policy.open-cluster-management.io/v1
         kind: ConfigurationPolicy
         metadata:
-          name: custom-namespace
+          name: newpolicy
         spec:
           remediationAction: enforce
           severity: high
@@ -26,4 +21,33 @@ spec:
                 kind: Namespace
                 apiVersion: v1
                 metadata:
-                  name: application-dev
+                  name: manvir1
+---
+apiVersion: policy.open-cluster-management.io/v1
+kind: PlacementBinding
+metadata:
+  name: policy2
+  namespace: test
+placementRef:
+  apiGroup: cluster.open-cluster-management.io
+  kind: Placement
+  name: policy2-placement
+subjects:
+- apiGroup: policy.open-cluster-management.io
+  kind: Policy
+  name: newpolicy
+---
+apiVersion: cluster.open-cluster-management.io/v1beta1
+kind: Placement
+metadata:
+  name: policy2-placement
+  namespace: test
+spec:
+    tolerations:
+        - key: cluster.open-cluster-management.io/unavailable
+          operator: Exists
+        - key: cluster.open-cluster-management.io/unreachable
+          operator: Exists
+    clusterSets:
+      - default
+~                   
